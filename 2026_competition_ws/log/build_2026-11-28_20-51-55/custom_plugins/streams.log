@@ -1,0 +1,24 @@
+[0.236s] Invoking command in '/home/fizzer/2026_competition_ws/build/custom_plugins': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/fizzer/2026_competition_ws/install/time_trials_pkg:/home/fizzer/2026_competition_ws/install/score_tracker_pkg:/home/fizzer/2026_competition_ws/install/bringup_nodes:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/fizzer/2026_competition_ws/build/custom_plugins -- -j12 -l12
+[0.808s] [100%] Built target ResetSimPlugin
+[0.838s] Invoked command in '/home/fizzer/2026_competition_ws/build/custom_plugins' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/fizzer/2026_competition_ws/install/time_trials_pkg:/home/fizzer/2026_competition_ws/install/score_tracker_pkg:/home/fizzer/2026_competition_ws/install/bringup_nodes:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/fizzer/2026_competition_ws/build/custom_plugins -- -j12 -l12
+[0.841s] Invoking command in '/home/fizzer/2026_competition_ws/build/custom_plugins': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/fizzer/2026_competition_ws/install/time_trials_pkg:/home/fizzer/2026_competition_ws/install/score_tracker_pkg:/home/fizzer/2026_competition_ws/install/bringup_nodes:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/fizzer/2026_competition_ws/build/custom_plugins
+[0.869s] -- Install configuration: ""
+[0.873s] -- Execute custom install script
+[0.875s] -- Up-to-date symlink: /home/fizzer/2026_competition_ws/install/custom_plugins/lib/libResetSimPlugin.so
+[0.876s] -- Up-to-date symlink: /home/fizzer/2026_competition_ws/install/custom_plugins/include/custom_plugins/ResetSimPlugin.hh
+[0.881s] -- Up-to-date symlink: /home/fizzer/2026_competition_ws/install/custom_plugins/share/ament_index/resource_index/package_run_dependencies/custom_plugins
+[0.881s] -- Up-to-date symlink: /home/fizzer/2026_competition_ws/install/custom_plugins/share/ament_index/resource_index/parent_prefix_path/custom_plugins
+[0.882s] -- Up-to-date symlink: /home/fizzer/2026_competition_ws/install/custom_plugins/share/custom_plugins/environment/ament_prefix_path.sh
+[0.882s] -- Up-to-date symlink: /home/fizzer/2026_competition_ws/install/custom_plugins/share/custom_plugins/environment/ament_prefix_path.dsv
+[0.882s] -- Up-to-date symlink: /home/fizzer/2026_competition_ws/install/custom_plugins/share/custom_plugins/environment/path.sh
+[0.882s] -- Up-to-date symlink: /home/fizzer/2026_competition_ws/install/custom_plugins/share/custom_plugins/environment/path.dsv
+[0.883s] -- Up-to-date symlink: /home/fizzer/2026_competition_ws/install/custom_plugins/share/custom_plugins/local_setup.bash
+[0.883s] -- Up-to-date symlink: /home/fizzer/2026_competition_ws/install/custom_plugins/share/custom_plugins/local_setup.sh
+[0.885s] -- Up-to-date symlink: /home/fizzer/2026_competition_ws/install/custom_plugins/share/custom_plugins/local_setup.zsh
+[0.886s] -- Up-to-date symlink: /home/fizzer/2026_competition_ws/install/custom_plugins/share/custom_plugins/local_setup.dsv
+[0.886s] -- Symlinking: /home/fizzer/2026_competition_ws/install/custom_plugins/share/custom_plugins/package.dsv
+[0.914s] -- Up-to-date symlink: /home/fizzer/2026_competition_ws/install/custom_plugins/share/ament_index/resource_index/packages/custom_plugins
+[0.918s] -- Up-to-date symlink: /home/fizzer/2026_competition_ws/install/custom_plugins/share/custom_plugins/cmake/custom_pluginsConfig.cmake
+[0.918s] -- Up-to-date symlink: /home/fizzer/2026_competition_ws/install/custom_plugins/share/custom_plugins/cmake/custom_pluginsConfig-version.cmake
+[0.919s] -- Up-to-date symlink: /home/fizzer/2026_competition_ws/install/custom_plugins/share/custom_plugins/package.xml
+[0.944s] Invoked command in '/home/fizzer/2026_competition_ws/build/custom_plugins' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/fizzer/2026_competition_ws/install/time_trials_pkg:/home/fizzer/2026_competition_ws/install/score_tracker_pkg:/home/fizzer/2026_competition_ws/install/bringup_nodes:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/fizzer/2026_competition_ws/build/custom_plugins

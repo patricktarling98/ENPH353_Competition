@@ -1,0 +1,24 @@
+[3.001s] Invoking command in '/home/fizzer/2026_competition_ws/build/time_trials_pkg': DEBUGINFOD_URLS=https://debuginfod.ubuntu.com PYTHONPATH=/home/fizzer/2026_competition_ws/build/time_trials_pkg/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/fizzer/2026_competition_ws/install/time_trials_pkg/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/fizzer/2026_competition_ws/build/time_trials_pkg/build --no-deps symlink_data
+[3.196s] running develop
+[3.305s] running egg_info
+[3.305s] creating time_trials_pkg.egg-info
+[3.316s] writing time_trials_pkg.egg-info/PKG-INFO
+[3.316s] writing dependency_links to time_trials_pkg.egg-info/dependency_links.txt
+[3.316s] writing entry points to time_trials_pkg.egg-info/entry_points.txt
+[3.316s] writing requirements to time_trials_pkg.egg-info/requires.txt
+[3.316s] writing top-level names to time_trials_pkg.egg-info/top_level.txt
+[3.316s] writing manifest file 'time_trials_pkg.egg-info/SOURCES.txt'
+[3.339s] reading manifest file 'time_trials_pkg.egg-info/SOURCES.txt'
+[3.339s] writing manifest file 'time_trials_pkg.egg-info/SOURCES.txt'
+[3.350s] running build_ext
+[3.350s] Creating /home/fizzer/2026_competition_ws/install/time_trials_pkg/lib/python3.12/site-packages/time-trials-pkg.egg-link (link to .)
+[3.350s] Installing time_trials script to /home/fizzer/2026_competition_ws/install/time_trials_pkg/lib/time_trials_pkg
+[3.350s] 
+[3.350s] Installed /home/fizzer/2026_competition_ws/build/time_trials_pkg
+[3.350s] running symlink_data
+[3.351s] creating /home/fizzer/2026_competition_ws/install/time_trials_pkg/share/ament_index
+[3.351s] creating /home/fizzer/2026_competition_ws/install/time_trials_pkg/share/ament_index/resource_index
+[3.351s] creating /home/fizzer/2026_competition_ws/install/time_trials_pkg/share/ament_index/resource_index/packages
+[3.351s] symbolically linking /home/fizzer/2026_competition_ws/build/time_trials_pkg/resource/time_trials_pkg -> /home/fizzer/2026_competition_ws/install/time_trials_pkg/share/ament_index/resource_index/packages
+[3.351s] symbolically linking /home/fizzer/2026_competition_ws/build/time_trials_pkg/package.xml -> /home/fizzer/2026_competition_ws/install/time_trials_pkg/share/time_trials_pkg
+[3.373s] Invoked command in '/home/fizzer/2026_competition_ws/build/time_trials_pkg' returned '0': DEBUGINFOD_URLS=https://debuginfod.ubuntu.com PYTHONPATH=/home/fizzer/2026_competition_ws/build/time_trials_pkg/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/fizzer/2026_competition_ws/install/time_trials_pkg/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/fizzer/2026_competition_ws/build/time_trials_pkg/build --no-deps symlink_data
