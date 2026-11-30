@@ -3,6 +3,8 @@ from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image
 from cv_bridge import CvBridge
+from rclpy.duration import Duration
+from rclpy.signals import SignalHandlerOptions
 
 import torch
 import torch.nn as nn
@@ -10,6 +12,8 @@ import numpy as np
 from PIL import Image as PILImage
 from pathlib import Path
 from geometry_msgs.msg import Twist
+
+MODEL_NAME = 'Dagger1Best'
 
 class DrivingModel(nn.Module):
 
@@ -46,7 +50,7 @@ class DrivingNode(Node):
         # Load trained weights
         self.model = DrivingModel()
 
-        model_path = Path(__file__).parent / "driving_model.pth"
+        model_path = Path(__file__).parent / MODEL_NAME
 
         self.model.load_state_dict(
             torch.load(model_path, map_location="cpu", weights_only=True)
@@ -93,18 +97,23 @@ class DrivingNode(Node):
 
 
 def main():
-    rclpy.init()
+    # Let Python handle Ctrl+C so the ROS publisher stays active during cleanup.
+    rclpy.init(signal_handler_options=SignalHandlerOptions.SIGTERM)
     node = DrivingNode()
 
     try:
-        rclpy.spin(node)
+        while rclpy.ok():
+            rclpy.spin_once(node, timeout_sec=0.1)
     except KeyboardInterrupt:
         pass
     finally:
-        node.destroy_node()
-
-        if rclpy.ok():
-            rclpy.shutdown()
+        try:
+            if rclpy.ok():
+                node.publisher.publish(Twist())
+                node.publisher.wait_for_all_acked(Duration(seconds=0.5))
+        finally:
+            node.destroy_node()
+            rclpy.try_shutdown()
 
 
 if __name__ == "__main__":
