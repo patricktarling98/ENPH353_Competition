@@ -16,7 +16,7 @@ def detect_clueboard(image):
     hsv_image = cv.cvtColor(image, cv.COLOR_BGR2HSV)
     binary_image = cv.inRange(hsv_image, CLUEBOARD_HSV_LOWER_BOUND, CLUEBOARD_HSV_UPPER_BOUND)
 
-    # Find all outlines of white regoins; compress long straight sections by storing their endpoints
+    # Find all outlines of white regoins; "compress" long straight sections by only storing their endpoints
     contours, _ = cv.findContours(
         binary_image, cv.RETR_LIST, cv.CHAIN_APPROX_SIMPLE 
     )
@@ -29,7 +29,7 @@ def detect_clueboard(image):
         # Approximate outline as a polygon
         polygon = cv.approxPolyDP(contour, POLYGON_APPROXIMATION_TOLERANCE * cv.arcLength(contour, True), True)
 
-        # Return corners if polygon is sufficiently large, and 4-sided (not necessarily rectangular)
+        # Return corners only if polygon is sufficiently large, and 4-sided (not necessarily rectangular)
         if len(polygon) == 4 and cv.contourArea(contour) > MIN_CLUEBOARD_AREA:
             return polygon.reshape(4, 2)
 
