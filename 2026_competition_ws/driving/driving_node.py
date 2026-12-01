@@ -13,8 +13,6 @@ from PIL import Image as PILImage
 from pathlib import Path
 from geometry_msgs.msg import Twist
 
-MODEL_NAME = 'Dagger1Best'
-
 class DrivingModel(nn.Module):
 
     def __init__(self):
@@ -50,7 +48,7 @@ class DrivingNode(Node):
         # Load trained weights
         self.model = DrivingModel()
 
-        model_path = Path(__file__).parent / MODEL_NAME
+        model_path = Path(__file__).resolve().parent / "driving_model_20261201_100221_683541_epoch05.pth"
 
         self.model.load_state_dict(
             torch.load(model_path, map_location="cpu", weights_only=True)
@@ -83,14 +81,17 @@ class DrivingNode(Node):
             prediction = self.model(X)
 
         linear, angular = prediction[0].tolist()
+        # linear *= 1.25
+        # angular *= 1.25
+	    #speed up by 1/4
 
         self.get_logger().info(
             f"Linear: {linear:.3f}, Angular: {angular:.3f}"
         )
 
         cmd = Twist()
-
-        cmd.linear.x = float(np.clip(linear, 0.0, 0.5))
+	    #Used to clip at 0.5 but no more
+        cmd.linear.x = float(np.clip(linear, 0.0, 1))
         cmd.angular.z = float(np.clip(angular, -1.0, 1.0))
 
         self.publisher.publish(cmd)
