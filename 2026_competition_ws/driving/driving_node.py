@@ -48,7 +48,8 @@ class DrivingNode(Node):
         # Load trained weights
         self.model = DrivingModel()
 
-        model_path = Path(__file__).resolve().parent / "driving_model_20261201_100221_683541_epoch05.pth"
+        """MODEL TO USE MUST BE IN SAME DIR"""
+        model_path = Path(__file__).resolve().parent / "retrain2ep2.pth" 
 
         self.model.load_state_dict(
             torch.load(model_path, map_location="cpu", weights_only=True)
@@ -91,8 +92,11 @@ class DrivingNode(Node):
 
         cmd = Twist()
 	    #Used to clip at 0.5 but no more
-        cmd.linear.x = float(np.clip(linear, 0.0, 1))
-        cmd.angular.z = float(np.clip(angular, -1.0, 1.0))
+        # cmd.linear.x = float(np.clip(linear, 0.0, 1))
+        # cmd.angular.z = float(np.clip(angular, -1.0, 1.0))
+
+        cmd.linear.x = float(linear)
+        cmd.angular.z = float(angular)
 
         self.publisher.publish(cmd)
 

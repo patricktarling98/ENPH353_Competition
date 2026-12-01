@@ -28,7 +28,7 @@ class DataRecorder(Node):
         episode = time.strftime("episode_%Y%m%d_%H%M%S")
 
         self.directory = (
-            Path.home() / "DaggerNew" / "validation" / episode
+            Path.home() / "DaggerNew" / "training" / episode
         )
 
         self.image_directory = self.directory / "images"
