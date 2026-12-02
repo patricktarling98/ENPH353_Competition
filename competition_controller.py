@@ -36,7 +36,7 @@ from rclpy.qos import QoSProfile, ReliabilityPolicy
 from rclpy.signals import SignalHandlerOptions
 from rosgraph_msgs.msg import Clock
 from sensor_msgs.msg import Image
-from std_msgs.msg import String
+from std_msgs.msg import String, Int32
 from tensorflow import keras
 
 sys.dont_write_bytecode = True  # The repository tracks the reader's bytecode files.
@@ -56,7 +56,8 @@ SIDES = {
 }
 LATEST = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT) # keep the latest images in the queue; discard old ones
 CATEGORIES = "SIZE VICTIM CRIME TIME PLACE MOTIVE WEAPON BANDIT".split()
-READS_TO_CONFIRM = 2
+READS_TO_CONFIRM = 3
+RESPAWN_PAUSE = 1.0  # Seconds to stop after respawning
 END_AT = 239.0    # Simulation seconds. The official limit is 240.
 SCORE_GAP = 0.2   # Leave time for the tracker's one-message queue.
 STALE_AFTER = 1.0 # information is outdated after this amount of time
@@ -84,6 +85,9 @@ def run_round(cnn, practice):
 
         # connect side cameras to ROS
         camera_bridge_args = [topic + "@sensor_msgs/msg/Image[gz.msgs.Image" for topic in SIDES.values()]
+        camera_bridge_args.append(
+            "/keyboard/keypress@std_msgs/msg/Int32[gz.msgs.Int32"
+        )
         bridge = launch(run, ["ros2", "run", "ros_gz_bridge", "parameter_bridge", *camera_bridge_args,
                               "--ros-args", "-r", "__node:=competition_side_cameras"])
 
@@ -120,7 +124,7 @@ def read_board(cnn, frame):
     return corners, text[:len(top)], text[len(top):]
 
 class Controller(Node):
-    # Connect the driver, clock, cameras, and official score tracker.
+    # connect the driver, clock, cameras, and official score tracker. (initialize)
     def __init__(self, cnn, worker):
         super().__init__("competition_controller")
         self.cnn, self.worker, self.bridge = cnn, worker, CvBridge()
@@ -135,14 +139,22 @@ class Controller(Node):
         self.scores = self.create_publisher(String, "/score_tracker", 10)
         self.create_subscription(Clock, "/clock", self.clock_update, LATEST)
         self.create_subscription(Twist, DRIVE_TOPIC, self.drive, 1)
+        self.create_subscription(
+                Int32, "/keyboard/keypress", self.keypress, 10
+            )
         for side, topic in SIDES.items():
             self.create_subscription(Image, topic, partial(self.receive, side), LATEST)
 
-    # ROS callback: forward the twist commands from the model to /cmd_vel, only if the competition has started
+    # ROS callback: forward the twist commands from the driving model to /cmd_vel, only if:
+    # 1. The competition has started
+    # 2. The robot hasn't JUST RECENTLY respawned (RESPAWN_PAUSE cooldown has not elapsed)
     def drive(self, cmd):
         self.last_drive = monotonic()
-        if self.start_s is not None and not self.finished and self.last_drive >= self.ready_after:
-            self.velocity.publish(cmd)
+        if self.start_s is not None and not self.finished:
+            if self.last_drive >= self.ready_after:
+                self.velocity.publish(cmd)
+            else:
+                self.velocity.publish(Twist())
 
     # ROS callback: store the newest received image from the given side; store one image at a time per side (msg contains the timestamp)
     def receive(self, side, msg):
@@ -154,6 +166,15 @@ class Controller(Node):
     def clock_update(self, msg):
         if not self.finished:
             self.clock_s = msg.clock.sec + msg.clock.nanosec / 1e9
+
+    # ROS callback: pause driving for "RESPAWN_PAUSE" when we press "r" in the sim
+    def keypress(self, msg):
+        if msg.data in (82, 114):
+            self.ready_after = max(
+                self.ready_after, monotonic() + RESPAWN_PAUSE
+            )
+            self.velocity.publish(Twist())
+            self.get_logger().info("Respawn detected. Pausing driving.")
 
     # This function is called REPEATEDLY during the run. It:
     # 1. REPEATEDLY calls read_next() so that images are processed by the cnn IN THE BACKGROUND
