@@ -49,7 +49,7 @@ class DrivingNode(Node):
         self.model = DrivingModel()
 
         """MODEL TO USE MUST BE IN SAME DIR"""
-        model_path = Path(__file__).resolve().parent / "dagger3ep5.pth" 
+        model_path = Path(__file__).resolve().parent / "dagger6ep2.pth"
 
         self.model.load_state_dict(
             torch.load(model_path, map_location="cpu", weights_only=True)
