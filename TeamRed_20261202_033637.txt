@@ -1,0 +1,26 @@
+03:36:20.576: Clue SIZE: 10
+03:36:20.577: Clue VICTIM: NAIL TECHS
+03:36:20.577: Clue CRIME: POLISH SWP
+03:36:20.582: Clue TIME: 3 PM
+03:36:20.584: Clue PLACE: NAIL SHOP
+03:36:20.584: Clue MOTIVE: CHIPPED NL
+03:36:20.585: Clue WEAPON: NAIL FILE
+03:36:20.586: Clue BANDIT: PICKY DIVA
+03:36:37.091: Message received: TeamRed,abc123,0,NA
+03:36:37.092: Timer started.
+03:36:37.298: First command velocity received.
+03:36:37.409: Message received: TeamRed,abc123,1,10
+03:36:37.410: Team total: 6 pts
+03:36:37.411: Awarded: 6 pts
+03:37:17.993: Bonus completed: +5 points
+03:37:17.993: Team total: 11 pts
+03:37:18.807: Bonus completed already awarded points.
+03:37:19.361: Bonus completed already awarded points.
+03:37:33.306: Message received: TeamRed,abc123,2,WILTECHS
+03:37:33.307: Awarded: 0 pts
+03:37:36.056: Message received: TeamRed,abc123,3,POLISHSWP
+03:37:36.057: Team total: 17 pts
+03:37:36.058: Awarded: 6 pts
+03:37:45.019: Message received: TeamRed,abc123,-1,NA
+03:37:45.020: Timer stopped: 45.84 sec sim time (real time: 68.0sec).
+03:37:45.026: Updating story ...

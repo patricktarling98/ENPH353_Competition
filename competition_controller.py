@@ -2,7 +2,16 @@
 
 # source /opt/ros/jazzy/setup.bash
 # source ~/2026_competition_ws/install/setup.bash
-# ~/.venvs/clue-reader/bin/python competition_controller.py --test
+
+# Terminal 1: start sim
+# ros2 launch my_robot_bringup my_robot.launch.py
+
+# Terminal 2: start comp
+# cd ~/2026_competition_ws/src/ENPH353_Competition && ~/.venvs/clue-reader/bin/python competition_controller.py
+
+# Terminal 3 — watch front camera
+# ros2 run rqt_image_view rqt_image_view
+# Select /camera/image_raw from the dropdown
 
 import os
 import re
@@ -34,7 +43,7 @@ sys.dont_write_bytecode = True  # The repository tracks the reader's bytecode fi
 from clue_reader.clue_reader_module.detect_clueboards import align_clueboard, detect_clueboard
 from clue_reader.clue_reader_module.isolate_characters import CLASSES, isolate_characters, prepare_character
 
-TEAM = "TeamRed"
+TEAM = "TeamSeven"
 PASSWORD = "abc123"
 
 ROOT = Path(__file__).resolve().parent
