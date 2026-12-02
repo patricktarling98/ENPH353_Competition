@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <xacro:property name="FOV" value="60" />
+    <!-- Front camera used for the driving demonstrations. -->
+    <xacro:property name="FOV" value="100" />
     <!-- Tunable side camera properties. -->
     <xacro:property name="left_camera_yaw_deg" value="55" />
     <xacro:property name="right_camera_yaw_deg" value="-55" />
@@ -46,8 +47,8 @@
                 </clip>
             </camera>
             <always_on>1</always_on>
-            <update_rate>15</update_rate>
-            <visualize>true</visualize>
+            <update_rate>25</update_rate>
+            <visualize>false</visualize>
             <topic>camera/image_raw</topic>
         </sensor>
     </gazebo>
