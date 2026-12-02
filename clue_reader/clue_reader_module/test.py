@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """
+Show the front driving camera and read boards from the two side cameras.
+The viewer starts its own bridge for the left and right feeds.
 
-ENPH353_PRACTICE_CHARS=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ros2 launch my_robot_bringup my_robot.launch.py
+ros2 launch my_robot_bringup my_robot.launch.py
 
 cd ~/2026_competition_ws/src/ENPH353_Competition/clue_reader/clue_reader_module
 ~/.venvs/clue-reader/bin/python test.py
@@ -9,12 +11,15 @@ cd ~/2026_competition_ws/src/ENPH353_Competition/clue_reader/clue_reader_module
 drive
 """
 
+from functools import partial
 from pathlib import Path
+from subprocess import Popen, TimeoutExpired
 from time import monotonic
 
 import cv2 as cv
 import numpy as np
 import rclpy
+from ament_index_python.packages import get_package_prefix
 from cv_bridge import CvBridge, CvBridgeError
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
@@ -27,11 +32,26 @@ from isolate_characters import CLASSES, isolate_characters, prepare_character
 
 
 # Settings for the live test
-CAMERA_TOPIC = "/camera/image_raw"
+CAMERA_TOPICS = {
+    "Left": "/camera/left/image_raw",
+    "Front": "/camera/image_raw",
+    "Right": "/camera/right/image_raw",
+}
 MODEL_PATH = Path(__file__).resolve().parent / "identify_characters_(cnn).keras"
 MAX_FPS = 10
 CAMERA_TIMEOUT = 2.0  # Seconds without a new image before clearing the display
 WINDOW = "Live clue reader"
+
+
+def start_side_camera_bridge():
+    """Connect the two Gazebo side cameras to ROS for this test."""
+    package = "ros_gz_bridge"
+    executable = Path(get_package_prefix(package)) / "lib" / package / "parameter_bridge"
+    image_types = "@sensor_msgs/msg/Image[gz.msgs.Image"  # Gazebo to ROS
+    return Popen([
+        executable, CAMERA_TOPICS["Left"] + image_types, CAMERA_TOPICS["Right"] + image_types,
+        "--ros-args", "-r", "__node:=clue_reader_side_camera_bridge",
+    ])
 
 
 def predict_rows(model, category_crops, clue_crops):
@@ -49,8 +69,8 @@ def predict_rows(model, category_crops, clue_crops):
 
 def write_text(image, text, position):
     """Draw a white label on the preview."""
-    cv.putText(image, text, position, cv.FONT_HERSHEY_SIMPLEX, 0.8,
-               (245, 245, 245), 2, cv.LINE_AA)
+    cv.putText(image, text, position, cv.FONT_HERSHEY_SIMPLEX, 0.55,
+               (245, 245, 245), 1, cv.LINE_AA)
 
 
 def window_visibility():
@@ -61,52 +81,68 @@ def window_visibility():
         return -1
 
 
-def make_preview(frame, model):
-    """Show the current camera frame with the boxed board and its two predicted strings."""
-    width = 800
-    footer = np.full((110, width, 3), 28, dtype=np.uint8)
-    corners = detect_clueboard(frame)
+def make_preview(name, frame=None, model=None):
+    """Show one feed, with a board and its text below each side view."""
+    width, height = 390, 260
+    panel = np.full((32 + height + 104, width, 3), 28, dtype=np.uint8)
+    write_text(panel, f"{name} camera", (10, 22))
+    if frame is None:
+        write_text(panel, f"Waiting for {CAMERA_TOPICS[name]}", (10, 155))
+        return panel
 
-    if corners is None:
-        write_text(footer, "Looking for a clueboard", (16, 65))
-    else:
-        board = align_clueboard(frame, corners)
-        category_crops, clue_crops, boxed_board = isolate_characters(board)
-        category, clue = predict_rows(model, category_crops, clue_crops)
+    if name != "Front":
+        footer = panel[32 + height:]
+        corners = detect_clueboard(frame)
+        if corners is None:
+            write_text(footer, "Looking for a clueboard", (10, 55))
+        else:
+            board = align_clueboard(frame, corners)
+            category_crops, clue_crops, boxed_board = isolate_characters(board)
+            category, clue = predict_rows(model, category_crops, clue_crops)
+            footer[4:100, 4:196] = cv.resize(boxed_board, (192, 96), interpolation=cv.INTER_AREA)
+            write_text(footer, "Category: " + (category or "--"), (203, 37))
+            write_text(footer, "Clue: " + (clue or "--"), (203, 77))
+            frame = frame.copy()
+            cv.polylines(frame, [corners], True, (0, 220, 0), 3)
 
-        footer[5:105, 5:205] = cv.resize(boxed_board, (200, 100), interpolation=cv.INTER_AREA)
-        write_text(footer, "Category: " + (category or "--"), (220, 43))
-        write_text(footer, "Clue: " + (clue or "--"), (220, 86))
-        frame = frame.copy()
-        cv.polylines(frame, [corners], True, (0, 220, 0), 2)
-
-    height = max(1, round(frame.shape[0] * width / frame.shape[1]))
-    camera = cv.resize(frame, (width, height), interpolation=cv.INTER_AREA)
-    return np.vstack((camera, footer))
+    panel[32:32 + height] = cv.resize(frame, (width, height), interpolation=cv.INTER_AREA)
+    return panel
 
 
 class LiveReader(Node):
-    """Listen to the camera. Keep only the newest frame when inference takes time."""
+    """Keep the newest frame from each camera. The three feeds can arrive separately."""
 
     def __init__(self, model):
         super().__init__("live_clue_reader_test")
         self.model = model
         self.bridge = CvBridge()
-        self.last_frame = None
+        self.pending = {}
+        self.last_seen = {}
+        self.panels = {name: make_preview(name) for name in CAMERA_TOPICS}
         qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
-        self.create_subscription(Image, CAMERA_TOPIC, self.show_frame, qos)
+        for name, topic in CAMERA_TOPICS.items():
+            self.create_subscription(Image, topic, partial(self.receive, name), qos)
 
-    def show_frame(self, message):
-        """Convert a ROS image to OpenCV BGR and refresh the live view."""
-        if self.last_frame is not None and monotonic() - self.last_frame < 1 / MAX_FPS:
-            return
-        try:
-            frame = self.bridge.imgmsg_to_cv2(message, desired_encoding="bgr8")
-        except CvBridgeError as error:
-            self.get_logger().warning(f"Camera conversion failed: {error}", throttle_duration_sec=2.0)
-            return
-        cv.imshow(WINDOW, make_preview(frame, self.model))
-        self.last_frame = monotonic()
+    def receive(self, name, message):
+        self.pending[name] = message
+        self.last_seen[name] = monotonic()
+
+    def refresh(self):
+        now = monotonic()
+        for name in CAMERA_TOPICS:
+            message = self.pending.pop(name, None)
+            if name in self.last_seen and now - self.last_seen[name] > CAMERA_TIMEOUT:
+                self.panels[name] = make_preview(name)
+                del self.last_seen[name]
+            elif message is not None:
+                try:
+                    frame = self.bridge.imgmsg_to_cv2(message, desired_encoding="bgr8")
+                except CvBridgeError as error:
+                    self.get_logger().warning(f"{name} camera: {error}", throttle_duration_sec=2.0)
+                    self.panels[name] = make_preview(name)
+                    continue
+                self.panels[name] = make_preview(name, frame, self.model)
+        cv.imshow(WINDOW, np.hstack(list(self.panels.values())))
 
 
 def main():
@@ -118,25 +154,37 @@ def main():
 
     rclpy.init()
     node = LiveReader(model)
+    side_bridge = None
     try:
-        waiting = np.full((250, 800, 3), 28, dtype=np.uint8)
-        write_text(waiting, f"Waiting for {CAMERA_TOPIC}", (20, 135))
-        cv.imshow(WINDOW, waiting)
+        side_bridge = start_side_camera_bridge()
+        cv.namedWindow(WINDOW, cv.WINDOW_NORMAL)
+        cv.resizeWindow(WINDOW, 1170, 396)
+        node.refresh()
         cv.waitKey(1)
         can_track_window = window_visibility() > 0
-        node.get_logger().info(f"Listening on {CAMERA_TOPIC}. Keep keyboard focus in the drive terminal.")
+        node.get_logger().info("Watching left, front and right cameras. Keep keyboard focus in the drive terminal.")
 
+        next_refresh = monotonic()
         while rclpy.ok():
+            if side_bridge.poll() is not None:
+                raise SystemExit(f"Side-camera bridge exited (code {side_bridge.returncode}).")
             key = cv.waitKey(1) & 0xFF
             if key in (ord("q"), 27) or (can_track_window and window_visibility() < 1):
                 break
             rclpy.spin_once(node, timeout_sec=0.03)
-            if node.last_frame is not None and monotonic() - node.last_frame > CAMERA_TIMEOUT:
-                cv.imshow(WINDOW, waiting)
-                node.last_frame = None
+            if monotonic() >= next_refresh:
+                next_refresh = monotonic() + 1 / MAX_FPS
+                node.refresh()
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
+        if side_bridge is not None and side_bridge.poll() is None:
+            side_bridge.terminate()
+            try:
+                side_bridge.wait(timeout=3)
+            except TimeoutExpired:
+                side_bridge.kill()
+                side_bridge.wait()
         node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()
