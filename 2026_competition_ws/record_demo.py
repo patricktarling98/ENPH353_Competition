@@ -14,6 +14,10 @@ from sensor_msgs.msg import Image
 from geometry_msgs.msg import Twist
 from cv_bridge import CvBridge
 
+from rclpy.duration import Duration
+from rclpy.signals import SignalHandlerOptions
+
+
 
 class DataRecorder(Node):
 
@@ -24,7 +28,7 @@ class DataRecorder(Node):
         episode = time.strftime("episode_%Y%m%d_%H%M%S")
 
         self.directory = (
-            Path.home() / "imitation_data" / "raw" / episode
+            Path.home() / "DaggerNew" / "training" / episode
         )
 
         self.image_directory = self.directory / "images"
@@ -231,11 +235,14 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        node.stop()
-        node.destroy_node()
+        try:
+            if rclpy.ok():
+                node.publisher.publish(Twist())
+                node.publisher.wait_for_all_acked(Duration(seconds=0.5))
+        finally:
+            node.stop()
+            node.destroy_node()
 
-        if rclpy.ok():
-            rclpy.shutdown()
 
 
 if __name__ == "__main__":
