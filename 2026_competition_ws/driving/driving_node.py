@@ -49,7 +49,7 @@ class DrivingNode(Node):
         self.model = DrivingModel()
 
         """MODEL TO USE MUST BE IN SAME DIR"""
-        model_path = Path(__file__).resolve().parent / "retrain2ep2.pth" 
+        model_path = Path(__file__).resolve().parent / "dagger3ep5.pth" 
 
         self.model.load_state_dict(
             torch.load(model_path, map_location="cpu", weights_only=True)
@@ -82,9 +82,9 @@ class DrivingNode(Node):
             prediction = self.model(X)
 
         linear, angular = prediction[0].tolist()
-        # linear *= 1.25
-        # angular *= 1.25
-	    #speed up by 1/4
+        # linear *= 1.2
+        # angular *= 1.2
+	    #speed up
 
         self.get_logger().info(
             f"Linear: {linear:.3f}, Angular: {angular:.3f}"
