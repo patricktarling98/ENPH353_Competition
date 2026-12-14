@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 
 # source /opt/ros/jazzy/setup.bash
-# source ~/2026_competition_ws/install/setup.bash
+# From the repository root in each terminal, after sourcing ROS Jazzy
+# source 2026_competition_ws/install/setup.bash
 
 # Terminal 1: start sim
 # ros2 launch my_robot_bringup my_robot.launch.py
 
 # Terminal 2: start comp
-# cd ~/2026_competition_ws/src/ENPH353_Competition && ~/.venvs/clue-reader/bin/python competition_controller.py
+# ~/.venvs/clue-reader/bin/python competition_controller.py
 
 # Terminal 3 — watch front camera
 # ros2 run rqt_image_view rqt_image_view

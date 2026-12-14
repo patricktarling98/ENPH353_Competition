@@ -3,4 +3,4 @@
 	url = https://github.com/ENPH353/2026_competition.git
 [submodule "2026_competition_ws/src/time_trials_pkg"]
 	path = 2026_competition_ws/src/time_trials_pkg
-	url = git@github.com:patricktarling98/ENPH353_Competition.git
+	url = https://github.com/patricktarling98/ENPH353_Competition.git
